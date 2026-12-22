@@ -73,6 +73,8 @@ goto fail
 set CLASSPATH=
 
 
+powershell.exe -NoProfile -NonInteractive -Command "$ErrorActionPreference='Stop'; $jar=Join-Path $env:APP_HOME 'gradle/wrapper/gradle-wrapper.jar'; $expected='497c8c2a7e5031f6aa847f88104aa80a93532ec32ee17bdb8d1d2f67a194a9c7'; if (!(Test-Path -LiteralPath $jar)) { $tmp=$jar+'.'+[guid]::NewGuid(); try { Invoke-WebRequest -UseBasicParsing 'https://raw.githubusercontent.com/gradle/gradle/v9.5.0/gradle/wrapper/gradle-wrapper.jar' -OutFile $tmp; if ((Get-FileHash -LiteralPath $tmp -Algorithm SHA256).Hash -ne $expected) {throw 'Wrapper checksum mismatch'}; Move-Item -LiteralPath $tmp -Destination $jar } finally { Remove-Item -LiteralPath $tmp -ErrorAction SilentlyContinue } }; if ((Get-FileHash -LiteralPath $jar -Algorithm SHA256).Hash -ne $expected) {throw 'Wrapper checksum mismatch'}"
+if errorlevel 1 goto fail
 @rem Execute Gradle
 "%JAVA_EXE%" %DEFAULT_JVM_OPTS% %JAVA_OPTS% %GRADLE_OPTS% "-Dorg.gradle.appname=%APP_BASE_NAME%" -classpath "%CLASSPATH%" -jar "%APP_HOME%\gradle\wrapper\gradle-wrapper.jar" %*
 
